@@ -1,39 +1,69 @@
 <?php
-//query untuk mengambil data article
-$sql1 = "SELECT * FROM article ORDER BY tanggal DESC";
-$hasil1 = $conn->query($sql1);
+// ================== AMBIL DATA USER LOGIN ==================
+$username = $_SESSION['username'];
 
-//menghitung jumlah baris data article
-$jumlah_article = $hasil1->num_rows; 
+$stmtUser = $conn->prepare("SELECT * FROM user WHERE username=?");
+$stmtUser->bind_param("s", $username);
+$stmtUser->execute();
+$user = $stmtUser->get_result()->fetch_assoc();
 
+// ================== HITUNG JUMLAH ARTICLE ==================
+$jumlah_article = $conn->query("SELECT * FROM article")->num_rows;
+
+// ================== HITUNG JUMLAH GALLERY ==================
+$jumlah_gallery = $conn->query("SELECT * FROM gallery")->num_rows;
 ?>
-<div class="row row-cols-1 row-cols-md-4 g-4 justify-content-center pt-4">
-    <div class="col">
-        <div class="card border border-danger mb-3 shadow" style="max-width: 18rem;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div class="p-3">
-                        <h5 class="card-title"><i class="bi bi-newspaper"></i> Article</h5> 
+
+<div class="container">
+
+    <!-- SELAMAT DATANG -->
+    <div class="text-center mt-4">
+        <h5 class="text-muted">Selamat Datang,</h5>
+        <h2 class="fw-bold text-danger"><?= $user['username']; ?></h2>
+
+        <?php if ($user['foto'] != '' && file_exists("img/" . $user['foto'])) { ?>
+            <img src="img/<?= $user['foto']; ?>"
+                class="rounded-circle border shadow mt-2"
+                style="width:180px;height:180px;object-fit:cover;">
+        <?php } else { ?>
+            <img src="img/banner.jpg"
+                class="rounded-circle border shadow mt-2"
+                style="width:180px;height:180px;object-fit:cover;">
+        <?php } ?>
+    </div>
+
+    <!-- CARD ARTICLE + GALLERY -->
+    <div class="row justify-content-center mt-5 g-4">
+
+        <!-- ARTICLE -->
+        <div class="col-12 col-md-3">
+            <div class="card shadow border border-danger text-center">
+                <div class="card-body d-flex justify-content-between align-items-center px-4 py-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-newspaper"></i>
+                        <span>Article</span>
                     </div>
-                    <div class="p-3">
-                        <span class="badge rounded-pill text-bg-danger fs-2"><?php echo $jumlah_article; ?></span>
-                    </div> 
+                    <span class="badge rounded-pill text-bg-danger fs-5">
+                        <?= $jumlah_article; ?>
+                    </span>
                 </div>
             </div>
         </div>
-    </div> 
-    <div class="col">
-        <div class="card border border-danger mb-3 shadow" style="max-width: 18rem;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between">
-                    <div class="p-3">
-                        <h5 class="card-title"><i class="bi bi-camera"></i> Gallery</h5> 
+
+        <!-- GALLERY -->
+        <div class="col-12 col-md-3">
+            <div class="card shadow border border-danger text-center">
+                <div class="card-body d-flex justify-content-between align-items-center px-4 py-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-camera"></i>
+                        <span>Gallery</span>
                     </div>
-                    <div class="p-3">
-                        <span class="badge rounded-pill text-bg-danger fs-2">0</span>
-                    </div> 
+                    <span class="badge rounded-pill text-bg-danger fs-5">
+                        <?= $jumlah_gallery; ?>
+                    </span>
                 </div>
             </div>
         </div>
-    </div> 
+
+    </div>
 </div>
